@@ -119,6 +119,7 @@
 
   let appState = loadState();
   let currentDhikrTab = "salovats";
+<<<<<<< HEAD
   let selectedReaderItem = null;
   function openReader(item) { selectedReaderItem = item; renderReaderPanel(); }
   function closeReader() { selectedReaderItem = null; renderReaderPanel(); }
@@ -131,6 +132,8 @@
     document.getElementById("reader-arabic").textContent = selectedReaderItem.arabic || "";
     document.getElementById("reader-meaning").textContent = selectedReaderItem.meaning || "";
   }
+=======
+>>>>>>> fc057901fbd9d3e5e31f87710e8208935e621795
 
   function incrementItem(itemId, delta) {
     const item = getAllDailyItems().find((x) => x.id === itemId);
@@ -179,6 +182,7 @@
 
     const card = document.createElement("div");
     card.className = "card";
+<<<<<<< HEAD
     card.style.cursor = "pointer";
     card.addEventListener("click", () => {
       if (typeof openReader === "function") {
@@ -187,6 +191,8 @@
         if (container) container.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
+=======
+>>>>>>> fc057901fbd9d3e5e31f87710e8208935e621795
 
     const titleEl = document.createElement("div");
     titleEl.className = "item-title";
@@ -207,6 +213,7 @@
       card.appendChild(meaningEl);
     }
 
+<<<<<<< HEAD
     if (item.note) {
       const noteEl = document.createElement("div");
       noteEl.className = "item-note";
@@ -268,6 +275,43 @@
     zone.appendChild(hintEl);
     zone.appendChild(actions);
     card.appendChild(zone);
+=======
+    const footer = document.createElement("div");
+    footer.className = "item-footer";
+
+    const counter = document.createElement("span");
+    counter.className = `counter-text ${isDone ? "done" : ""}`;
+    counter.textContent = `${count} / ${item.target}`;
+
+    const btnGroup = document.createElement("div");
+    btnGroup.className = "btn-group";
+
+    const plus1 = document.createElement("button");
+    plus1.type = "button";
+    plus1.className = "btn";
+    plus1.textContent = "+1";
+    plus1.addEventListener("click", () => incrementItem(item.id, 1));
+
+    const plus10 = document.createElement("button");
+    plus10.type = "button";
+    plus10.className = "btn";
+    plus10.textContent = "+10";
+    plus10.addEventListener("click", () => incrementItem(item.id, 10));
+
+    const doneBtn = document.createElement("button");
+    doneBtn.type = "button";
+    doneBtn.className = "btn primary";
+    doneBtn.textContent = isDone ? "Bajarildi" : "Yopish";
+    doneBtn.addEventListener("click", () => markItemDone(item.id));
+
+    btnGroup.appendChild(plus1);
+    btnGroup.appendChild(plus10);
+    btnGroup.appendChild(doneBtn);
+
+    footer.appendChild(counter);
+    footer.appendChild(btnGroup);
+    card.appendChild(footer);
+>>>>>>> fc057901fbd9d3e5e31f87710e8208935e621795
 
     return card;
   }
@@ -319,6 +363,7 @@
 
   function renderQuranSection() {
     const elapsed = daysBetween(APP_DATA.startDate, appState.activeDate);
+<<<<<<< HEAD
     const schedule = APP_DATA.fanibisyaugin || [];
     const todayIndex = schedule.length > 0 ? elapsed % schedule.length : 0;
     const todayPart = schedule[todayIndex];
@@ -410,14 +455,89 @@
       saveState(appState);
       renderAll();
     }
+=======
+    const todayIndex = elapsed % APP_DATA.famiBisyauqin.length;
+    const todayPart = APP_DATA.famiBisyauqin[todayIndex];
+    const isTodayDone = appState.quranDoneDays.includes(todayIndex);
+
+    const todayCard = document.getElementById("quran-today-card");
+    todayCard.innerHTML = "";
+
+    const title = document.createElement("div");
+    title.className = "item-title";
+    title.textContent = `Bugungi bo'lim: ${todayPart.letter} (${todayPart.name})`;
+
+    const range = document.createElement("div");
+    range.className = "item-meaning";
+    range.textContent = todayPart.range;
+
+    const footer = document.createElement("div");
+    footer.className = "item-footer";
+
+    const status = document.createElement("span");
+    status.className = `counter-text ${isTodayDone ? "done" : ""}`;
+    status.textContent = isTodayDone ? "Bugungi qism bajarildi" : "Bugungi qism kutilmoqda";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn primary";
+    btn.textContent = isTodayDone ? "Bekor qilish" : "Bajarildi";
+    btn.addEventListener("click", () => toggleQuranDay(todayIndex));
+
+    footer.appendChild(status);
+    footer.appendChild(btn);
+
+    todayCard.appendChild(title);
+    todayCard.appendChild(range);
+    todayCard.appendChild(footer);
+
+    const list = document.getElementById("quran-schedule-list");
+    list.innerHTML = "";
+
+    APP_DATA.famiBisyauqin.forEach((part) => {
+      const done = appState.quranDoneDays.includes(part.dayIndex);
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const row = document.createElement("div");
+      row.className = "item-footer";
+      row.style.marginTop = "0";
+
+      const left = document.createElement("div");
+      const h = document.createElement("div");
+      h.className = "item-title";
+      h.textContent = `${part.dayIndex + 1}-kun • ${part.letter} (${part.name})`;
+      const p = document.createElement("div");
+      p.className = "item-meaning";
+      p.textContent = part.range;
+      left.appendChild(h);
+      left.appendChild(p);
+
+      const badge = document.createElement("span");
+      badge.className = `counter-text ${done ? "done" : ""}`;
+      badge.textContent = done ? "✓ Bajarilgan" : "Rejada";
+
+      row.appendChild(left);
+      row.appendChild(badge);
+      card.appendChild(row);
+      list.appendChild(card);
+    });
+>>>>>>> fc057901fbd9d3e5e31f87710e8208935e621795
   }
 
   function renderQazoSection() {
     const list = document.getElementById("qazo-list");
+<<<<<<< HEAD
     if (!list) return;
     list.innerHTML = "";
 
     const openQazo = appState.qazoItems.filter((q) => !q.closed);
+=======
+    list.innerHTML = "";
+
+    const openQazo = appState.qazoItems.filter((q) => !q.closed);
+
+>>>>>>> fc057901fbd9d3e5e31f87710e8208935e621795
     if (openQazo.length === 0) {
       const empty = document.createElement("div");
       empty.className = "card";
@@ -436,7 +556,11 @@
 
       const meta = document.createElement("div");
       meta.className = "item-meaning";
+<<<<<<< HEAD
       meta.textContent = `Sana: ${formatDisplayDate(q.date)} · Qolgan miqdor: ${q.remaining} ta`;
+=======
+      meta.textContent = `Sana: ${formatDisplayDate(q.date)} • Qolgan miqdor: ${q.remaining} ta`;
+>>>>>>> fc057901fbd9d3e5e31f87710e8208935e621795
 
       const footer = document.createElement("div");
       footer.className = "item-footer";
@@ -468,6 +592,7 @@
     const openQazoCount = appState.qazoItems.filter((q) => !q.closed).length;
     const closedQazoCount = appState.qazoItems.filter((q) => q.closed).length;
 
+<<<<<<< HEAD
     const mTitle = document.getElementById("profile-month-title");
     if (mTitle) mTitle.textContent = month.title;
 
@@ -489,11 +614,30 @@
         </div>
       `;
     }
+=======
+    document.getElementById("profile-month-title").textContent = month.title;
+    document.getElementById("profile-cycle-details").textContent = `Boshlanish sanasi: ${formatDisplayDate(APP_DATA.startDate)} • Joriy kun: ${cycleDay} / ${APP_DATA.cycleDays}`;
+
+    const statsCard = document.getElementById("profile-stats-card");
+    statsCard.innerHTML = `
+      <div class="item-title">Sikl va Qazo holati</div>
+      <div class="item-meaning">
+        • Salovatlar soni: ${month.salovats.length} ta (har biri 100 ta)
+        • Zikrlar soni: ${month.zikrs.length} ta (أستغفر الله — 1000 ta, qolganlari 100 ta)
+        • Qur'on taqsimoti: Fami bisyauqin (7 kunlik sikl)
+        • Ochiq qazolar: ${openQazoCount} ta
+        • Yopilgan qazolar: ${closedQazoCount} ta
+      </div>
+    `;
+>>>>>>> fc057901fbd9d3e5e31f87710e8208935e621795
   }
 
   function renderAll() {
     renderHeader();
+<<<<<<< HEAD
     renderReaderPanel();
+=======
+>>>>>>> fc057901fbd9d3e5e31f87710e8208935e621795
     renderToday();
     renderDhikrSection();
     renderQuranSection();
@@ -537,8 +681,11 @@
     });
   }
 
+<<<<<<< HEAD
   const closeReaderBtn = document.getElementById("reader-close");
   if (closeReaderBtn) closeReaderBtn.addEventListener("click", closeReader);
+=======
+>>>>>>> fc057901fbd9d3e5e31f87710e8208935e621795
   initNavigation();
   renderAll();
 })();
