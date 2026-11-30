@@ -43,9 +43,9 @@ const APP_DATA = {
         {
           id: "zikr-tahlil",
           title: "Tahlil",
-          arabic: "لَا إِلَهَ إِلَّا اللَّهُ",
+      arabic: "لَا إِلَهَ إِلَّا اللَّهُ مُحَمَّدٌ رَسُولُ اللَّهِ",
           note: "Kunlik maqsad: 100 ta",
-          meaning: "Allohdan o'zga iloh yo'q.",
+      meaning: "Allohdan o'zga iloh yo'q, Muhammad Allohning elchisi.",
           target: 100
         },
         {
