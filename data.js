@@ -33,7 +33,15 @@ const APP_DATA = {
       ],
       zikrs: [
         {
-          id: "zikr-istigfor",
+          id: "zikr-tasbih",
+      title: "Tasbih",
+      arabic: "سُبْحَانَ اللَّهِ",
+      note: "Kunlik maqsad: 100 ta",
+      meaning: "Alloh barcha nuqsonlardan pokdir.",
+      target: 100
+    },
+    {
+      id: "zikr-istigfor",
           title: "Istig'for",
           arabic: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ",
           note: "Kunlik maqsad: 1000 ta",
