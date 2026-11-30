@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Zikr, Salovat va Qur'on</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css?v=5" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="top-bar">
+      <div>
+        <h1 class="app-title" id="screen-title">Bugun</h1>
+        <p class="app-subtitle" id="cycle-info">1-oy to'plami · 1-kun</p>
+      </div>
+      <div class="date-badge" id="today-date">--.--.----</div>
+    </header>
+
+    <main id="screen-container" class="screen-container">
+      <div id="reader-panel" class="card reader-panel" style="display: none;">
+        <div class="item-footer" style="margin-top: 0; margin-bottom: 8px;">
+          <strong class="item-title" id="reader-title"></strong>
+          <button type="button" class="btn" id="reader-close">Yopish</button>
+        </div>
+        <div class="item-arabic" id="reader-arabic" dir="rtl"></div>
+        <div class="item-meaning" id="reader-meaning"></div>
+      </div>
+
+      <section id="view-today" class="view active">
+        <div class="summary-card">
+          <div class="summary-top">
+            <span>Bugungi umumiy bajarilish</span>
+            <strong id="today-percent">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="today-progress-bar" style="width: 0%"></div>
+          </div>
+          <p class="summary-meta" id="today-summary-text">Maqsadlar yuklanmoqda...</p>
+        </div>
+
+        <h2 class="section-heading">Bugungi Salovatlar</h2>
+        <div id="today-salovats" class="card-list"></div>
+
+        <h2 class="section-heading">Bugungi Zikrlar</h2>
+        <div id="today-zikrs" class="card-list"></div>
+      </section>
+
+      <section id="view-dhikr" class="view">
+        <div class="segmented-tabs">
+          <button type="button" class="tab-btn active" data-dhikr-tab="salovats">Salovatlar</button>
+          <button type="button" class="tab-btn" data-dhikr-tab="zikrs">Zikrlar</button>
+        </div>
+        <div id="dhikr-list" class="card-list"></div>
+      </section>
+
+      <section id="view-quran" class="view">
+        <div class="info-banner">
+          <strong>Fani bisyaugin (ف م ي ب ش و ق)</strong>
+          <p>Haftalik 7 kunlik taqsimot asosida bugungi vazifa va to'liq jadval.</p>
+        </div>
+        <div id="quran-today-card" class="highlight-card"></div>
+        <h2 class="section-heading">7 kunlik jadval</h2>
+        <div id="quran-schedule-list" class="card-list"></div>
+      </section>
+
+      <section id="view-qazo" class="view">
+        <div class="info-banner warning-banner">
+          <strong>Qazo bo'limi</strong>
+          <p>Bajarilmay qolgan kunlik maqsadlar keyingi kunga o'tmay, shu yerda saqlanadi va alohida yopiladi.</p>
+        </div>
+        <div id="qazo-list" class="card-list"></div>
+      </section>
+
+      <section id="view-profile" class="view">
+        <div class="info-banner">
+          <strong id="profile-month-title">1-oy to'plami</strong>
+          <p id="profile-cycle-details">30 kunlik sikl ma'lumotlari</p>
+        </div>
+        <div class="card" id="profile-stats-card"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Asosiy menyu">
+      <button type="button" class="nav-btn active" data-target="view-today">
+        <span class="nav-icon">☀</span>
+        <span class="nav-label">Bugun</span>
+      </button>
+      <button type="button" class="nav-btn" data-target="view-dhikr">
+        <span class="nav-icon">📿</span>
+        <span class="nav-label">Zikr/Salovat</span>
+      </button>
+      <button type="button" class="nav-btn" data-target="view-quran">
+        <span class="nav-icon">📖</span>
+        <span class="nav-label">Qur'on</span>
+      </button>
+      <button type="button" class="nav-btn" data-target="view-qazo">
+        <span class="nav-icon">⏳</span>
+        <span class="nav-label">Qazo</span>
+      </button>
+      <button type="button" class="nav-btn" data-target="view-profile">
+        <span class="nav-icon">⚙</span>
+        <span class="nav-label">Sikl</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js?v=5"></script>
+</body>
+</html>
