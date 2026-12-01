@@ -26,9 +26,12 @@
     return Math.max(0, Math.floor((e - s) / 86400000));
   }
 
-  function getMonthData() {
+function getMonthData() {
+  if (typeof APP_DATA !== "undefined" && APP_DATA && Array.isArray(APP_DATA.months) && APP_DATA.months[0]) {
     return APP_DATA.months[0];
   }
+  return { salovats: [], zikrs: [] };
+}
 
   function getAllDailyItems() {
     const month = getMonthData();
