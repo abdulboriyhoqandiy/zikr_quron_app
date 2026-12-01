@@ -499,6 +499,10 @@ function closeQazoItem(qazoId) {
   }
 
   function renderQazoSection() {
+  if (typeof syncMissedNamozToGazo === "function") { syncMissedNamozToGazo(appState.activeDate, appState.qazoItems); }
+  if (typeof renderNamozSection === "function") { renderNamozSection(); }
+  if (typeof renderTahajjudSection === "function") { renderTahajjudSection(); }
+  if (typeof renderRozaSection === "function") { renderRozaSection(); }
   if (typeof syncMissedQuranToGazo === "function") { syncMissedQuranToGazo(appState.activeDate, appState.qazoItems, appState.quranDoneDays); }
     const list = document.getElementById("qazo-list");
     if (!list) return;
@@ -593,6 +597,10 @@ function closeQazoItem(qazoId) {
   }
 
   function renderAll() {
+  if (typeof syncMissedNamozToGazo === "function") { syncMissedNamozToGazo(appState.activeDate, appState.qazoItems); }
+  if (typeof renderNamozSection === "function") { renderNamozSection(); }
+  if (typeof renderTahajjudSection === "function") { renderTahajjudSection(); }
+  if (typeof renderRozaSection === "function") { renderRozaSection(); }
   if (typeof syncMissedQuranToGazo === "function") { syncMissedQuranToGazo(appState.activeDate, appState.qazoItems, appState.quranDoneDays); }
     renderHeader();
     renderReaderPanel();
@@ -644,3 +652,271 @@ function closeQazoItem(qazoId) {
   initNavigation();
   renderAll();
 })();
+
+const NAMOZ_PRAYERS = [
+  { id: "bomdod", title: "Bomdod", time: "Tonggi vaqt" },
+  { id: "peshin", title: "Peshin", time: "Tush payti" },
+  { id: "asr", title: "Asr", time: "Ikkinchi vaqt" },
+  { id: "shom", title: "Shom", time: "Shom payti" },
+  { id: "xufton", title: "Xufton", time: "Kechki vaqt" }
+];
+
+let tahajjudAlarmFiredKey = "";
+
+function ensurePrayersState() {
+  if (typeof appState === "undefined" || !appState) return {};
+  if (!appState.namozDoneByDate || typeof appState.namozDoneByDate !== "object") {
+    appState.namozDoneByDate = {};
+  }
+  if (!appState.tahajjudDoneByDate || typeof appState.tahajjudDoneByDate !== "object") {
+    appState.tahajjudDoneByDate = {};
+  }
+  if (typeof appState.tahajjudAlarmTime !== "string") {
+    appState.tahajjudAlarmTime = "02:30";
+  }
+  if (!appState.rozaDoneByDate || typeof appState.rozaDoneByDate !== "object") {
+    appState.rozaDoneByDate = {};
+  }
+  return appState;
+}
+
+function getPastDatesBefore(activeDateStr) {
+  const res = [];
+  const startStr = (typeof APP_DATA !== "undefined" && APP_DATA && APP_DATA.startDate) ? String(APP_DATA.startDate).slice(0, 10) : "";
+  const endStr = activeDateStr ? String(activeDateStr).slice(0, 10) : new Date().toISOString().slice(0, 10);
+  const startDt = startStr && /^\d{4}-\d{2}-\d{2}$/.test(startStr) ? new Date(startStr + "T00:00:00") : null;
+  const endDt = /^\d{4}-\d{2}-\d{2}$/.test(endStr) ? new Date(endStr + "T00:00:00") : new Date();
+
+  if (startDt && !isNaN(startDt) && !isNaN(endDt) && startDt <= endDt) {
+    const cur = new Date(startDt);
+    let guard = 0;
+    while (cur < endDt && guard < 365) {
+      const y = cur.getFullYear();
+      const m = String(cur.getMonth() + 1).padStart(2, "0");
+      const d = String(cur.getDate()).padStart(2, "0");
+      res.push(`${y}-${m}-${d}`);
+      cur.setDate(cur.getDate() + 1);
+      guard++;
+    }
+  }
+  return res;
+}
+
+function formatDateDot(isoDate) {
+  const parts = String(isoDate || "").split("-");
+  if (parts.length === 3) return `${parts[2]}.${parts[1]}.${parts[0]}`;
+  return isoDate || "";
+}
+
+function syncMissedNamozToGazo(activeDate, qazoItems) {
+  if (!Array.isArray(qazoItems)) return;
+  const st = ensurePrayersState();
+  const pastDates = getPastDatesBefore(activeDate);
+  for (const dateKey of pastDates) {
+    const doneList = Array.isArray(st.namozDoneByDate[dateKey]) ? st.namozDoneByDate[dateKey] : [];
+    const doneSet = new Set(doneList);
+    for (const p of NAMOZ_PRAYERS) {
+      if (doneSet.has(p.id)) continue;
+      const qId = `namoz-${dateKey}-${p.id}`;
+      const exists = qazoItems.some((q) => !q.closed && q.id === qId);
+      if (!exists) {
+        qazoItems.push({
+          id: qId,
+          type: "namoz",
+          namozId: p.id,
+          namozDate: dateKey,
+          title: `${p.title} namozi`,
+          meta: `Sana: ${formatDateDot(dateKey)} · ${p.time}`,
+          closed: false
+        });
+      }
+    }
+  }
+}
+
+function markNamozDone(prayerId, dateKey) {
+  const st = ensurePrayersState();
+  const key = dateKey || st.activeDate || new Date().toISOString().slice(0, 10);
+  const arr = Array.isArray(st.namozDoneByDate[key]) ? st.namozDoneByDate[key] : [];
+  if (!arr.includes(prayerId)) arr.push(prayerId);
+  st.namozDoneByDate[key] = arr;
+  if (Array.isArray(st.qazoItems)) {
+    for (const q of st.qazoItems) {
+      if (q.type === "namoz" && q.namozDate === key && q.namozId === prayerId) {
+        q.closed = true;
+      }
+    }
+  }
+  if (typeof saveState === "function") saveState();
+  if (typeof renderAll === "function") renderAll();
+}
+
+function cancelNamozDone(prayerId, dateKey) {
+  const st = ensurePrayersState();
+  const key = dateKey || st.activeDate || new Date().toISOString().slice(0, 10);
+  const arr = Array.isArray(st.namozDoneByDate[key]) ? st.namozDoneByDate[key] : [];
+  st.namozDoneByDate[key] = arr.filter((x) => x !== prayerId);
+  if (typeof saveState === "function") saveState();
+  if (typeof renderAll === "function") renderAll();
+}
+
+function renderNamozSection() {
+  const box = document.getElementById("namoz-list");
+  if (!box) return;
+  const st = ensurePrayersState();
+  const activeKey = st.activeDate || new Date().toISOString().slice(0, 10);
+  const doneSet = new Set(Array.isArray(st.namozDoneByDate[activeKey]) ? st.namozDoneByDate[activeKey] : []);
+
+  box.innerHTML = NAMOZ_PRAYERS.map((p) => {
+    const isDone = doneSet.has(p.id);
+    return `
+      <div class="card">
+        <div>
+          <div><strong>${p.title}</strong></div>
+          <small>${p.time} · ${isDone ? "Oʻqildi" : "Kutilmoqda"}</small>
+        </div>
+        <div>
+          <button type="button" onclick="markNamozDone('${p.id}', '${activeKey}')">Oʻqildi</button>
+          <button type="button" onclick="cancelNamozDone('${p.id}', '${activeKey}')">Bekor qilish</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function setTahajjudAlarmTime(val) {
+  const st = ensurePrayersState();
+  if (/^\d{2}:\d{2}$/.test(val || "")) {
+    st.tahajjudAlarmTime = val;
+    tahajjudAlarmFiredKey = "";
+    if (typeof saveState === "function") saveState();
+  }
+}
+
+function enableTahajjudReminder() {
+  if (typeof Notification !== "undefined" && Notification.permission === "default") {
+    Notification.requestPermission().then((perm) => {
+      alert(perm === "granted" ? "Bildirishnoma yoqildi." : "Bildirishnoma ruxsati berilmadi, ilova ochiq turganda ogohlantirish chiqadi.");
+    });
+  } else {
+    alert("Tahajjud eslatma vaqti saqlandi.");
+  }
+}
+
+function markTahajjudDone(dateKey) {
+  const st = ensurePrayersState();
+  const key = dateKey || st.activeDate || new Date().toISOString().slice(0, 10);
+  st.tahajjudDoneByDate[key] = true;
+  if (typeof saveState === "function") saveState();
+  if (typeof renderAll === "function") renderAll();
+}
+
+function cancelTahajjudDone(dateKey) {
+  const st = ensurePrayersState();
+  const key = dateKey || st.activeDate || new Date().toISOString().slice(0, 10);
+  st.tahajjudDoneByDate[key] = false;
+  if (typeof saveState === "function") saveState();
+  if (typeof renderAll === "function") renderAll();
+}
+
+function renderTahajjudSection() {
+  const box = document.getElementById("tahajjud-box");
+  const inp = document.getElementById("tahajjud-alarm-time");
+  if (!box) return;
+  const st = ensurePrayersState();
+  if (inp && inp.value !== st.tahajjudAlarmTime) {
+    inp.value = st.tahajjudAlarmTime || "02:30";
+  }
+  const activeKey = st.activeDate || new Date().toISOString().slice(0, 10);
+  const isDone = Boolean(st.tahajjudDoneByDate[activeKey]);
+
+  box.innerHTML = `
+    <div class="card">
+      <div>
+        <div><strong>Tahajjud</strong> <small>(Vijdonga havola · qazoga tushmaydi)</small></div>
+        <small>Eslatma: ${st.tahajjudAlarmTime || "02:30"} · ${isDone ? "Oʻqildi" : "Belgilanmagan"}</small>
+      </div>
+      <div>
+        <button type="button" onclick="markTahajjudDone('${activeKey}')">Oʻqildi</button>
+        <button type="button" onclick="cancelTahajjudDone('${activeKey}')">Bekor qilish</button>
+      </div>
+    </div>
+  `;
+}
+
+function checkTahajjudAlarmTick() {
+  const st = ensurePrayersState();
+  const target = st.tahajjudAlarmTime || "02:30";
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
+  const curHm = `${hh}:${mm}`;
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const fireKey = `${todayStr}-${curHm}`;
+
+  if (curHm === target && tahajjudAlarmFiredKey !== fireKey) {
+    tahajjudAlarmFiredKey = fireKey;
+    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+      new Notification("Tahajjud eslatmasi", { body: `Tahajjud vaqti (${target}) boʻldi.` });
+    } else {
+      alert(`Tahajjud eslatmasi: ${target} boʻldi.`);
+    }
+  }
+}
+
+setInterval(checkTahajjudAlarmTick, 20000);
+
+function markRozaDone(dateKey) {
+  const st = ensurePrayersState();
+  const key = dateKey || st.activeDate || new Date().toISOString().slice(0, 10);
+  st.rozaDoneByDate[key] = true;
+  if (typeof saveState === "function") saveState();
+  if (typeof renderAll === "function") renderAll();
+}
+
+function cancelRozaDone(dateKey) {
+  const st = ensurePrayersState();
+  const key = dateKey || st.activeDate || new Date().toISOString().slice(0, 10);
+  st.rozaDoneByDate[key] = false;
+  if (typeof saveState === "function") saveState();
+  if (typeof renderAll === "function") renderAll();
+}
+
+function getMonthRozaCount(activeDateStr) {
+  const st = ensurePrayersState();
+  const base = activeDateStr || new Date().toISOString().slice(0, 10);
+  const ym = String(base).slice(0, 7);
+  let cnt = 0;
+  for (const [k, v] of Object.entries(st.rozaDoneByDate || {})) {
+    if (v && String(k).startsWith(ym + "-")) cnt++;
+  }
+  return cnt;
+}
+
+function renderRozaSection() {
+  const statsBox = document.getElementById("roza-stats");
+  const box = document.getElementById("roza-box");
+  if (!box) return;
+  const st = ensurePrayersState();
+  const activeKey = st.activeDate || new Date().toISOString().slice(0, 10);
+  const ym = String(activeKey).slice(0, 7);
+  const monthCount = getMonthRozaCount(activeKey);
+  const isDone = Boolean(st.rozaDoneByDate[activeKey]);
+
+  if (statsBox) {
+    statsBox.innerHTML = `<strong>${ym}</strong> oyi davomida tutilgan nafl roʻzalar: <strong>${monthCount} ta</strong>`;
+  }
+
+  box.innerHTML = `
+    <div class="card">
+      <div>
+        <div><strong>Nafl roʻza</strong> <small>(${formatDateDot(activeKey)})</small></div>
+        <small>Holat: ${isDone ? "Tutildi" : "Belgilanmagan"} · Qazoga tushmaydi</small>
+      </div>
+      <div>
+        <button type="button" onclick="markRozaDone('${activeKey}')">Tutildi</button>
+        <button type="button" onclick="cancelRozaDone('${activeKey}')">Bekor qilish</button>
+      </div>
+    </div>
+  `;
+}

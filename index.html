@@ -64,7 +64,27 @@
         <div id="quran-schedule-list" class="card-list"></div>
       </section>
 
-      <section id="view-qazo" class="view">
+      <section id="view-namoz" class="view">
+  <h2>5 vaqt namoz</h2>
+  <div id="namoz-list" class="card-list"></div>
+</section>
+<section id="view-tahajjud" class="view">
+  <h2>Tahajjud — Vijdonga havola</h2>
+  <div class="card">
+    <div>
+      <label for="tahajjud-alarm-time">Eslatma vaqti:</label>
+      <input type="time" id="tahajjud-alarm-time" onchange="setTahajjudAlarmTime(this.value)">
+    </div>
+    <button type="button" onclick="enableTahajjudReminder()">Bildirishnoma</button>
+  </div>
+  <div id="tahajjud-box" class="card-list"></div>
+</section>
+<section id="view-roza" class="view">
+  <h2>Roʻza</h2>
+  <div id="roza-stats" class="card"></div>
+  <div id="roza-box" class="card-list"></div>
+</section>
+<section id="view-qazo" class="view">
         <div class="info-banner warning-banner">
           <strong>Qazo bo'limi</strong>
           <p>Bajarilmay qolgan kunlik maqsadlar keyingi kunga o'tmay, shu yerda saqlanadi va alohida yopiladi.</p>
@@ -94,7 +114,10 @@
         <span class="nav-icon">📖</span>
         <span class="nav-label">Qur'on</span>
       </button>
-      <button type="button" class="nav-btn" data-target="view-qazo">
+      <button type="button" class="nav-btn" data-target="view-namoz">Namoz</button>
+<button type="button" class="nav-btn" data-target="view-tahajjud">Tahajjud</button>
+<button type="button" class="nav-btn" data-target="view-roza">Roʻza</button>
+<button type="button" class="nav-btn" data-target="view-qazo">
         <span class="nav-icon">⏳</span>
         <span class="nav-label">Qazo</span>
       </button>
