@@ -80,34 +80,87 @@
     return state;
   }
 
-  function moveUnfinishedToQazo(fromDate, dayCounts, qazoItems) {
-    const items = getAllDailyItems();
-    items.forEach((item) => {
-      const done = Number(dayCounts[item.id] || 0);
-      const remaining = item.target - done;
-      if (remaining > 0) {
-        const existing = qazoItems.find(
-          (q) => q.sourceId === item.id && q.date === fromDate && !q.closed
-        );
-        if (existing) {
-          existing.remaining = remaining;
-        } else {
-          qazoItems.push({
-            qazoId: `${fromDate}-${item.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            sourceId: item.id,
-            title: item.title,
-            arabic: item.arabic || "",
-            category: item.category,
-            date: fromDate,
-            target: item.target,
-            completed: done,
-            remaining,
-            closed: false
-          });
-        }
-      }
-    });
+  function getQuranScheduleList() {
+  if (typeof APP_DATA !== "undefined") {
+    if (Array.isArray(APP_DATA.fanibisyaugin)) return APP_DATA.fanibisyaugin;
+    if (Array.isArray(APP_DATA.quranSchedule)) return APP_DATA.quranSchedule;
+    if (Array.isArray(APP_DATA.quranDays)) return APP_DATA.quranDays;
   }
+  return [];
+}
+
+function getCurrentCycleDayIndex(activeDate) {
+  const days = getQuranScheduleList();
+  if (!days.length || typeof APP_DATA === "undefined" || !APP_DATA.startDate) return 0;
+  const totalDays = Number(APP_DATA.cycleDays) || days.length;
+  const elapsed = Math.max(0, daysBetween(APP_DATA.startDate, activeDate));
+  return elapsed % totalDays;
+}
+
+function syncMissedQuranToGazo(activeDate, qazoItems, quranDoneDays) {
+  const days = getQuranScheduleList();
+  if (!days.length) return;
+  const curIdx = getCurrentCycleDayIndex(activeDate);
+  const doneSet = new Set(Array.isArray(quranDoneDays) ? quranDoneDays : []);
+  for (let i = 0; i < curIdx; i++) {
+    if (doneSet.has(i)) continue;
+    const qDay = days.find((d) => Number(d.dayIndex) === i) || days[i] || {};
+    const qIdx = typeof qDay.dayIndex === "number" ? qDay.dayIndex : i;
+    const exists = qazoItems.some(
+      (q) => !q.closed && q.type === "quran" && q.quranDayIndex === qIdx
+    );
+    if (!exists) {
+      const dayLabel = `${qIdx + 1}-kun`;
+      const letterLabel = [qDay.letter, qDay.name].filter(Boolean).join(" ");
+      const rangeLabel = qDay.range ? ` (${qDay.range})` : "";
+      const fullTitle = [dayLabel, letterLabel].filter(Boolean).join(" · ") + rangeLabel;
+      qazoItems.push({
+        qazoId: `quran-${qIdx}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        sourceId: `quran-day-${qIdx}`,
+        type: "quran",
+        quranDayIndex: qIdx,
+        title: fullTitle || `${qIdx + 1}-kun Qur'on`,
+        arabic: qDay.arabic || "",
+        category: "quran",
+        date: activeDate,
+        target: 1,
+        completed: 0,
+        remaining: 1,
+        closed: false
+      });
+    }
+  }
+}
+
+function moveUnfinishedToGazo(fromDate, dayCounts, qazoItems) {
+  const items = getAllDailyItems();
+  items.forEach((item) => {
+    const done = Number(dayCounts[item.id] || 0);
+    const remaining = item.target - done;
+    if (remaining > 0) {
+      const existing = qazoItems.find(
+        (q) => q.sourceId === item.id && q.date === fromDate && !q.closed
+      );
+      if (existing) {
+        existing.remaining = remaining;
+      } else {
+        qazoItems.push({
+          qazoId: `${fromDate}-${item.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          sourceId: item.id,
+          type: "dhikr",
+          title: item.title,
+          arabic: item.arabic || "",
+          category: item.category,
+          date: fromDate,
+          target: item.target,
+          completed: done,
+          remaining,
+          closed: false
+        });
+      }
+    }
+  });
+}
 
   function saveState(state) {
     try {
@@ -152,15 +205,36 @@
     }
   }
 
-  function closeQazoItem(qazoId) {
-    const target = appState.qazoItems.find((q) => q.qazoId === qazoId);
-    if (target) {
-      target.closed = true;
-      target.remaining = 0;
-      saveState(appState);
-      renderAll();
-    }
+  function incrementQazoItem(qazoId, delta = 1) {
+  const target = appState.qazoItems.find((q) => q.qazoId === qazoId && !q.closed);
+  if (!target) return;
+  const maxTarget = Number(target.target || 1);
+  const nextCompleted = Math.min(maxTarget, Math.max(0, Number(target.completed || 0) + delta));
+  target.completed = nextCompleted;
+  target.remaining = Math.max(0, maxTarget - nextCompleted);
+  if (target.remaining === 0) {
+    target.closed = true;
   }
+  saveState(appState);
+  renderAll();
+}
+
+function closeQazoItem(qazoId) {
+  const target = appState.qazoItems.find((q) => q.qazoId === qazoId);
+  if (target) {
+    if (target.type === "quran" && typeof target.quranDayIndex === "number") {
+      if (!Array.isArray(appState.quranDoneDays)) appState.quranDoneDays = [];
+      if (!appState.quranDoneDays.includes(target.quranDayIndex)) {
+        appState.quranDoneDays.push(target.quranDayIndex);
+      }
+    }
+    target.completed = target.target || 1;
+    target.closed = true;
+    target.remaining = 0;
+    saveState(appState);
+    renderAll();
+  }
+}
 
   function toggleQuranDay(dayIndex) {
     const idx = appState.quranDoneDays.indexOf(dayIndex);
@@ -445,14 +519,28 @@
       status.className = "counter-text";
       status.textContent = `Bajarilgan: ${q.completed} / ${q.target}`;
 
-      const closeBtn = document.createElement("button");
-      closeBtn.type = "button";
-      closeBtn.className = "btn primary";
-      closeBtn.textContent = "Qazoni yopish";
-      closeBtn.addEventListener("click", () => closeQazoItem(q.qazoId));
+          const actions = document.createElement("div");
+    actions.style.display = "flex";
+    actions.style.gap = "8px";
 
-      footer.appendChild(status);
-      footer.appendChild(closeBtn);
+    if (q.type !== "quran") {
+      const plusBtn = document.createElement("button");
+      plusBtn.type = "button";
+      plusBtn.className = "btn";
+      plusBtn.textContent = "+1";
+      plusBtn.addEventListener("click", () => incrementQazoItem(q.qazoId, 1));
+      actions.appendChild(plusBtn);
+    }
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "btn primary";
+    closeBtn.textContent = q.type === "quran" ? "Qazoni ado qilish" : "Qazoni yopish";
+    closeBtn.addEventListener("click", () => closeQazoItem(q.qazoId));
+    actions.appendChild(closeBtn);
+
+    footer.appendChild(status);
+    footer.appendChild(actions);
 
       card.appendChild(title);
       card.appendChild(meta);
