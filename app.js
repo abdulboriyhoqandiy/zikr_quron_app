@@ -499,10 +499,6 @@ function closeQazoItem(qazoId) {
   }
 
   function renderQazoSection() {
-  if (typeof syncMissedNamozToGazo === "function") { syncMissedNamozToGazo(appState.activeDate, appState.qazoItems); }
-  if (typeof renderNamozSection === "function") { renderNamozSection(); }
-  if (typeof renderTahajjudSection === "function") { renderTahajjudSection(); }
-  if (typeof renderRozaSection === "function") { renderRozaSection(); }
   if (typeof syncMissedQuranToGazo === "function") { syncMissedQuranToGazo(appState.activeDate, appState.qazoItems, appState.quranDoneDays); }
     const list = document.getElementById("qazo-list");
     if (!list) return;
@@ -597,10 +593,14 @@ function closeQazoItem(qazoId) {
   }
 
   function renderAll() {
-  if (typeof syncMissedNamozToGazo === "function") { syncMissedNamozToGazo(appState.activeDate, appState.qazoItems); }
-  if (typeof renderNamozSection === "function") { renderNamozSection(); }
-  if (typeof renderTahajjudSection === "function") { renderTahajjudSection(); }
-  if (typeof renderRozaSection === "function") { renderRozaSection(); }
+  try {
+    if (typeof syncMissedNamozToGazo === "function" && typeof appState !== "undefined" && appState) {
+      syncMissedNamozToGazo(appState.activeDate, appState.qazoItems);
+    }
+    if (typeof renderNamozSection === "function") renderNamozSection();
+    if (typeof renderTahajjudSection === "function") renderTahajjudSection();
+    if (typeof renderRozaSection === "function") renderRozaSection();
+  } catch (e) { console.error("Prayers module error:", e); }
   if (typeof syncMissedQuranToGazo === "function") { syncMissedQuranToGazo(appState.activeDate, appState.qazoItems, appState.quranDoneDays); }
     renderHeader();
     renderReaderPanel();
@@ -708,7 +708,6 @@ function formatDateDot(isoDate) {
   return isoDate || "";
 }
 
-function syncMissedNamozToGazo(activeDate, qazoItems) {
   if (!Array.isArray(qazoItems)) return;
   const st = ensurePrayersState();
   const pastDates = getPastDatesBefore(activeDate);
@@ -760,7 +759,6 @@ function cancelNamozDone(prayerId, dateKey) {
   if (typeof renderAll === "function") renderAll();
 }
 
-function renderNamozSection() {
   const box = document.getElementById("namoz-list");
   if (!box) return;
   const st = ensurePrayersState();
@@ -819,7 +817,6 @@ function cancelTahajjudDone(dateKey) {
   if (typeof renderAll === "function") renderAll();
 }
 
-function renderTahajjudSection() {
   const box = document.getElementById("tahajjud-box");
   const inp = document.getElementById("tahajjud-alarm-time");
   if (!box) return;
@@ -893,7 +890,6 @@ function getMonthRozaCount(activeDateStr) {
   return cnt;
 }
 
-function renderRozaSection() {
   const statsBox = document.getElementById("roza-stats");
   const box = document.getElementById("roza-box");
   if (!box) return;
