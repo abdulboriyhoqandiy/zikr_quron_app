@@ -81,10 +81,22 @@
   }
 
   function getQuranScheduleList() {
-  if (typeof APP_DATA !== "undefined") {
-    if (Array.isArray(APP_DATA.fanibisyaugin)) return APP_DATA.fanibisyaugin;
-    if (Array.isArray(APP_DATA.quranSchedule)) return APP_DATA.quranSchedule;
-    if (Array.isArray(APP_DATA.quranDays)) return APP_DATA.quranDays;
+  if (typeof APP_DATA === "undefined" || !APP_DATA) return [];
+  const candidates = [
+    APP_DATA.fanibisyaugin,
+    APP_DATA.quranSchedule,
+    APP_DATA.quranDays,
+    APP_DATA.quran
+  ];
+  if (Array.isArray(APP_DATA.months)) {
+    for (const m of APP_DATA.months) {
+      if (m && typeof m === "object") {
+        candidates.push(m.fanibisyaugin, m.quranSchedule, m.quranDays, m.quran);
+      }
+    }
+  }
+  for (const c of candidates) {
+    if (Array.isArray(c) && c.length) return c;
   }
   return [];
 }
