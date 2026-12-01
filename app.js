@@ -487,6 +487,7 @@ function closeQazoItem(qazoId) {
   }
 
   function renderQazoSection() {
+  if (typeof syncMissedQuranToGazo === "function") { syncMissedQuranToGazo(appState.activeDate, appState.qazoItems, appState.quranDoneDays); }
     const list = document.getElementById("qazo-list");
     if (!list) return;
     list.innerHTML = "";
@@ -580,6 +581,7 @@ function closeQazoItem(qazoId) {
   }
 
   function renderAll() {
+  if (typeof syncMissedQuranToGazo === "function") { syncMissedQuranToGazo(appState.activeDate, appState.qazoItems, appState.quranDoneDays); }
     renderHeader();
     renderReaderPanel();
     renderToday();
