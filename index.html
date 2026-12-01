@@ -7,9 +7,11 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="style.css?v=5" />
 
+
 <style>
-  .nav-bar, nav { display: flex !important; flex-wrap: nowrap !important; overflow-x: hidden !important; gap: 2px !important; align-items: stretch !important; width: 100% !important; }
-  .nav-btn { flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; font-size: 10px !important; line-height: 1.2 !important; padding: 6px 2px !important; }
+  .nav-bar, nav, .bottom-nav { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; justify-content: space-between !important; align-items: center !important; width: 100% !important; max-width: 100vw !important; overflow: hidden !important; gap: 2px !important; padding: 4px 2px !important; box-sizing: border-box !important; }
+  .nav-btn, .nav-bar button, nav button, .bottom-nav button { flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; max-width: none !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; font-size: 9px !important; line-height: 1.15 !important; padding: 6px 1px !important; margin: 0 !important; box-sizing: border-box !important; }
+  .nav-btn svg, .nav-btn img, .nav-btn i, nav button svg, nav button img { width: 16px !important; height: 16px !important; flex-shrink: 0 !important; }
 </style>
 </head>
 <body>
