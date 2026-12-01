@@ -594,24 +594,30 @@ function closeQazoItem(qazoId) {
 
   function renderAll() {
   try {
+    if (typeof syncMissedQuranToGazo === "function" && typeof appState !== "undefined" && appState) {
+      syncMissedQuranToGazo(appState.activeDate, appState.qazoItems, appState.quranDoneDays);
+    }
     if (typeof syncMissedNamozToGazo === "function" && typeof appState !== "undefined" && appState) {
       syncMissedNamozToGazo(appState.activeDate, appState.qazoItems);
     }
+  } catch (e) { console.error("Sync error:", e); }
+
+  if (typeof renderHeader === "function") renderHeader();
+  if (typeof renderReaderPanel === "function") renderReaderPanel();
+  if (typeof renderToday === "function") renderToday();
+  if (typeof renderDhikrSection === "function") renderDhikrSection();
+  if (typeof renderQuranSection === "function") renderQuranSection();
+  if (typeof renderQazoSection === "function") renderQazoSection();
+  if (typeof renderProfileSection === "function") renderProfileSection();
+
+  try {
     if (typeof renderNamozSection === "function") renderNamozSection();
     if (typeof renderTahajjudSection === "function") renderTahajjudSection();
     if (typeof renderRozaSection === "function") renderRozaSection();
   } catch (e) { console.error("Prayers module error:", e); }
-  if (typeof syncMissedQuranToGazo === "function") { syncMissedQuranToGazo(appState.activeDate, appState.qazoItems, appState.quranDoneDays); }
-    renderHeader();
-    renderReaderPanel();
-    renderToday();
-    renderDhikrSection();
-    renderQuranSection();
-    renderQazoSection();
-    renderProfileSection();
-  }
+}
 
-  function initNavigation() {
+function initNavigation() {
     const navButtons = document.querySelectorAll(".nav-btn");
     const views = document.querySelectorAll(".view");
     const titleMap = {
