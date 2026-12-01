@@ -677,7 +677,7 @@ function ensurePrayersState() {
   if (!appState.tahajjudDoneByDate || typeof appState.tahajjudDoneByDate !== "object") {
     appState.tahajjudDoneByDate = {};
   }
-  if (typeof appState.tahajjudAlarmTime !== "string") {
+  if (typeof appState.tahajjudAlarmTime !== "string" || !appState.tahajjudAlarmTime.trim()) {
     appState.tahajjudAlarmTime = "02:30";
   }
   if (!appState.rozaDoneByDate || typeof appState.rozaDoneByDate !== "object") {
@@ -828,7 +828,7 @@ function cancelTahajjudDone(dateKey) {
   if (!box) return;
   const st = ensurePrayersState();
   if (inp && inp.value !== st.tahajjudAlarmTime) {
-    inp.value = st.tahajjudAlarmTime || "02:30";
+    inp.value = (st.tahajjudAlarmTime && st.tahajjudAlarmTime.trim()) ? st.tahajjudAlarmTime : "02:30";
   }
   const activeKey = st.activeDate || new Date().toISOString().slice(0, 10);
   const isDone = Boolean(st.tahajjudDoneByDate[activeKey]);
