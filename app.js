@@ -629,3 +629,24 @@ function renderAll() {
     }
   }
 }
+
+
+function startMiniAppInit() {
+  try {
+    if (typeof renderAll === "function") {
+      renderAll();
+    }
+  } catch (e) {
+    console.error("Init error:", e);
+    const sumEl = document.getElementById("today-summary-text");
+    if (sumEl && sumEl.textContent.includes("Maqsadlar yuklanmoqda")) {
+      sumEl.textContent = "Init xatosi: " + (e && e.message ? e.message : String(e));
+    }
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", startMiniAppInit);
+} else {
+  startMiniAppInit();
+}
